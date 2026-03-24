@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Frete - Intra</title>
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#ffffff; --text:#172033; --muted:#667085;
+      --primary:#0f172a; --primary-2:#1e293b; --border:#e6eaf2; --soft:#f8fafc;
+      --ok:#166534; --okbg:#ecfdf3; --err:#b42318; --errbg:#fef3f2;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1180px;margin:0 auto;padding:24px}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+    .hero{padding:28px;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff}
+    .hero h1{margin:0 0 8px;font-size:30px}
+    .hero p{margin:0;color:#dbe4f0}
+    .hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+    .hero-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px}
+    .hero-box small{display:block;color:#dbe4f0;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+    .hero-box strong{font-size:18px;line-height:1.35}
+    .content{padding:26px}
+    h2{margin:0 0 16px;font-size:22px}
+    .sub{color:var(--muted);font-size:14px;margin-top:-8px;margin-bottom:18px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .form-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+    input, select{width:100%;padding:14px 14px;border:1px solid #d5dbe7;border-radius:16px;font-size:16px;outline:none;background:#fff}
+    input:focus{border-color:#98a2b3;box-shadow:0 0 0 3px rgba(15,23,42,.08)}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+    button{border:none;border-radius:16px;padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-secondary{background:#eef2f7;color:var(--text)}
+    .btn-outline{background:#fff;border:1px solid #d5dbe7;color:var(--text)}
+    .hint{font-size:13px;color:var(--muted);margin-top:10px}
+    .msg{padding:14px 16px;border-radius:16px;font-size:14px;margin-top:16px}
+    .ok{background:var(--okbg);color:var(--ok);border:1px solid #abefc6}
+    .err{background:var(--errbg);color:var(--err);border:1px solid #fecdca}
+    .result-top{padding:24px;border-radius:22px;background:linear-gradient(135deg,var(--primary),#243b63);color:#fff}
+    .result-top small{display:block;color:#dbe4f0;text-transform:uppercase;letter-spacing:.08em}
+    .price{font-size:46px;font-weight:800;margin:8px 0 0}
+    .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+    .stat{border:1px solid var(--border);border-radius:18px;padding:16px;background:#fff}
+    .stat small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .stat strong{display:block;font-size:28px;margin-top:8px}
+    .breakdown{margin-top:16px;background:var(--soft);border-radius:18px;padding:16px}
+    .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #e8edf5}
+    .row:last-child{border-bottom:none}
+    .tagline{font-size:13px;color:var(--muted);margin-top:12px}
+    table{width:100%;border-collapse:collapse;margin-top:14px}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+    th{color:var(--muted);font-weight:700}
+    .empty{padding:22px;border:1px dashed #d5dbe7;border-radius:18px;color:var(--muted);text-align:center}
+    .badge-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .badge{padding:10px 12px;background:#f2f4f7;border:1px solid var(--border);border-radius:999px;font-size:13px;font-weight:600}
+    @media (max-width:980px){
+      .grid,.hero-grid,.form-grid-4{grid-template-columns:1fr}
+      .form-grid,.stat-grid{grid-template-columns:1fr}
+      .price{font-size:38px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="card hero">
+          <h1>Calculadora de Frete</h1>
+          <p>Pronta para uso no navegador, sem API key. Digite o CEP do cliente e o sistema calcula a rota automaticamente.</p>
+          <div class="hero-grid">
+            <div class="hero-box">
+              <small>Origem</small>
+              <strong>Rua Roberto Faria, 192<br>Fanny - Curitiba/PR</strong>
+            </div>
+            <div class="hero-box">
+              <small>Fórmula</small>
+              <strong>R$ 40,00 + R$ 1,60 por km rodado</strong>
+            </div>
+            <div class="hero-box">
+              <small>Mínimo</small>
+              <strong>R$ 60,00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card content" style="margin-top:24px">
+          <h2>Dados da simulação</h2>
+          <p class="sub">O sistema usa CEP → endereço → rota rodoviária → cálculo automático de frete.</p>
+
+          <div class="form-grid">
+            <div>
+              <label for="seller">Vendedor</label>
+              <input id="seller" placeholder="Nome do vendedor" />
+            </div>
+            <div>
+              <label for="cep">CEP do cliente</label>
+              <input id="cep" placeholder="00000-000" maxlength="9" />
+            </div>
+          </div>
+
+          <div class="form-grid-4" style="margin-top:16px">
+            <div>
+              <label for="baseFee">Taxa base</label>
+              <input id="baseFee" type="number" step="0.01" value="40" />
+            </div>
+            <div>
+              <label for="pricePerKm">Valor por km</label>
+              <input id="pricePerKm" type="number" step="0.01" value="1.6" />
+            </div>
+            <div>
+              <label for="minimumFreight">Frete mínimo</label>
+              <input id="minimumFreight" type="number" step="0.01" value="60" />
+            </div>
+            <div>
+              <label for="kmPerLiter">Km/L caminhão</label>
+              <input id="kmPerLiter" type="number" step="0.1" value="7" />
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top:16px">
+            <div>
+              <label for="dieselPrice">Preço do diesel</label>
+              <input id="dieselPrice" type="number" step="0.01" value="8" />
+            </div>
+            <div>
+              <label for="manualAdjustment">Ajuste manual</label>
+              <input id="manualAdjustment" type="number" step="0.01" value="0" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" id="calcBtn">Calcular frete</button>
+            <button class="btn-secondary" id="copyBtn">Copiar valor</button>
+            <button class="btn-outline" id="clearBtn">Limpar</button>
+            <button class="btn-outline" id="csvBtn">Exportar histórico CSV</button>
+          </div>
+
+          <div id="message"></div>
+          <div class="hint">O sistema considera ida e volta no km rodado. O histórico fica salvo neste navegador.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card content">
+          <h2>Resultado da cotação</h2>
+          <p class="sub">A distância é calculada pela rota de carro, não em linha reta.</p>
+          <div id="resultBlock">
+            <div class="empty">Digite o CEP do cliente e clique em <strong>Calcular frete</strong>.</div>
+          </div>
+          <div class="badge-row">
+            <div class="badge">Origem fixa: 81030-150</div>
+            <div class="badge">Modelo: base + km + mínimo</div>
+            <div class="badge">Caminhão: 7 km/L</div>
+          </div>
+        </div>
+
+        <div class="card content" style="margin-top:24px">
+          <h2>Histórico recente</h2>
+          <p class="sub">As últimas simulações feitas neste navegador.</p>
+          <div id="historyBlock"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const ORIGIN = {
+  address: 'Rua Roberto Faria, 192, Fanny, Curitiba, PR, Brasil',
+  cep: '81030-150',
+  lat: null,
+  lon: null
+};
+
+const els = {
+  seller: document.getElementById('seller'),
+  cep: document.getElementById('cep'),
+  baseFee: document.getElementById('baseFee'),
+  pricePerKm: document.getElementById('pricePerKm'),
+  minimumFreight: document.getElementById('minimumFreight'),
+  kmPerLiter: document.getElementById('kmPerLiter'),
+  dieselPrice: document.getElementById('dieselPrice'),
+  manualAdjustment: document.getElementById('manualAdjustment'),
+  calcBtn: document.getElementById('calcBtn'),
+  copyBtn: document.getElementById('copyBtn'),
+  clearBtn: document.getElementById('clearBtn'),
+  csvBtn: document.getElementById('csvBtn'),
+  message: document.getElementById('message'),
+  resultBlock: document.getElementById('resultBlock'),
+  historyBlock: document.getElementById('historyBlock'),
+};
+
+function brl(v){
+  return Number(v || 0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+function round2(v){ return Math.round((Number(v)+Number.EPSILON)*100)/100; }
+function fmtCep(v){
+  const n = String(v || '').replace(/\D/g,'').slice(0,8);
+  return n.length > 5 ? n.slice(0,5)+'-'+n.slice(5) : n;
+}
+function msg(text, type='ok'){
+  els.message.innerHTML = '<div class="msg '+type+'">'+text+'</div>';
+}
+function clearMsg(){ els.message.innerHTML = ''; }
+function getHistory(){
+  try { return JSON.parse(localStorage.getItem('frete_history_v2') || '[]'); }
+  catch { return []; }
+}
+function setHistory(items){
+  localStorage.setItem('frete_history_v2', JSON.stringify(items.slice(0,40)));
+  renderHistory();
+}
+function saveHistory(item){
+  const items = getHistory();
+  items.unshift(item);
+  setHistory(items);
+}
+function exportCsv(){
+  const items = getHistory();
+  if(!items.length){ msg('Ainda não há histórico para exportar.', 'err'); return; }
+  const headers = ['Data','Vendedor','CEP','Destino','Km ida','Km total','Frete final','Combustível estimado'];
+  const lines = [headers.join(';')];
+  items.forEach(i=>{
+    lines.push([
+      i.date, i.seller, i.cep, (i.destination||'').replace(/;/g,','), i.oneWayKm, i.roundTripKm,
+      String(i.finalFreight).replace('.',','), String(i.estimatedFuelCost).replace('.',',')
+    ].join(';'));
+  });
+  const blob = new Blob(["\ufeff"+lines.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'historico_frete.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function renderHistory(){
+  const items = getHistory();
+  if(!items.length){
+    els.historyBlock.innerHTML = '<div class="empty">Ainda não há simulações salvas.</div>';
+    return;
+  }
+  els.historyBlock.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Vendedor</th>
+          <th>CEP</th>
+          <th>Frete</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.slice(0,10).map(i => `
+          <tr>
+            <td>${i.date}</td>
+            <td>${i.seller || '-'}</td>
+            <td>${i.cep}</td>
+            <td><strong>${brl(i.finalFreight)}</strong></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+function renderResult(r){
+  els.resultBlock.innerHTML = `
+    <div class="result-top">
+      <small>Frete sugerido</small>
+      <div class="price">${brl(r.finalFreight)}</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <small>Distância ida</small>
+        <strong>${r.oneWayKm} km</strong>
+      </div>
+      <div class="stat">
+        <small>Km rodado total</small>
+        <strong>${r.roundTripKm} km</strong>
+      </div>
+      <div class="stat">
+        <small>Tempo estimado</small>
+        <strong style="font-size:22px">${r.durationText}</strong>
+      </div>
+      <div class="stat">
+        <small>Parcela variável</small>
+        <strong>${brl(r.variableValue)}</strong>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="row"><span>Destino encontrado</span><strong>${r.destinationAddress}</strong></div>
+      <div class="row"><span>Taxa base</span><strong>${brl(r.baseFee)}</strong></div>
+      <div class="row"><span>Km rodado × valor/km</span><strong>${brl(r.variableValue)}</strong></div>
+      <div class="row"><span>Ajuste manual</span><strong>${brl(r.manualAdjustment)}</strong></div>
+      <div class="row"><span>Frete calculado</span><strong>${brl(r.rawFreight)}</strong></div>
+      <div class="row"><span>Frete mínimo aplicado</span><strong>${brl(r.minimumFreight)}</strong></div>
+      <div class="row"><span>Litros estimados</span><strong>${r.litersUsed} L</strong></div>
+      <div class="row"><span>Custo combustível estimado</span><strong>${brl(r.estimatedFuelCost)}</strong></div>
+      <div class="row"><span>Saldo após combustível</span><strong>${brl(r.grossMarginValue)}</strong></div>
+    </div>
+  `;
+}
+async function fetchJson(url){
+  const res = await fetch(url, {headers:{'Accept':'application/json'}});
+  if(!res.ok) throw new Error('Falha na consulta online.');
+  return await res.json();
+}
+async function geocodeByAddress(address){
+  const q = encodeURIComponent(address);
+  const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q=' + q;
+  const data = await fetchJson(url);
+  if(!data || !data[0]) throw new Error('Não foi possível localizar o endereço.');
+  return { lat: Number(data[0].lat), lon: Number(data[0].lon), label: data[0].display_name };
+}
+async function getOriginCoords(){
+  if(ORIGIN.lat && ORIGIN.lon) return ORIGIN;
+  const g = await geocodeByAddress(ORIGIN.address);
+  ORIGIN.lat = g.lat; ORIGIN.lon = g.lon;
+  return ORIGIN;
+}
+async function getDestinationFromCep(cep){
+  const clean = cep.replace(/\D/g,'');
+  const cepData = await fetchJson('https://viacep.com.br/ws/' + clean + '/json/');
+  if(cepData.erro) throw new Error('CEP não encontrado.');
+  const address = [cepData.logradouro, cepData.bairro, cepData.localidade, cepData.uf, 'Brasil'].filter(Boolean).join(', ');
+  const geo = await geocodeByAddress(address);
+  return {
+    address: address,
+    label: geo.label,
+    lat: geo.lat,
+    lon: geo.lon
+  };
+}
+async function getRoute(origin, destination){
+  const url = `https://router.project-osrm.org/route/v1/driving/${origin.lon},${origin.lat};${destination.lon},${destination.lat}?overview=false&alternatives=false&steps=false`;
+  const data = await fetchJson(url);
+  if(!data.routes || !data.routes[0]) throw new Error('Não foi possível calcular a rota.');
+  return data.routes[0];
+}
+function formatDuration(seconds){
+  const totalMin = Math.round(seconds/60);
+  const h = Math.floor(totalMin/60);
+  const m = totalMin % 60;
+  if(h && m) return `${h}h ${m}min`;
+  if(h) return `${h}h`;
+  return `${m}min`;
+}
+async function calculate(){
+  clearMsg();
+  const seller = els.seller.value.trim();
+  const cep = els.cep.value.trim();
+  const cleanCep = cep.replace(/\D/g,'');
+  if(cleanCep.length !== 8){ msg('Digite um CEP válido com 8 números.', 'err'); return; }
+
+  const params = {
+    baseFee: Number(els.baseFee.value) || 0,
+    pricePerKm: Number(els.pricePerKm.value) || 0,
+    minimumFreight: Number(els.minimumFreight.value) || 0,
+    kmPerLiter: Number(els.kmPerLiter.value) || 1,
+    dieselPrice: Number(els.dieselPrice.value) || 0,
+    manualAdjustment: Number(els.manualAdjustment.value) || 0,
+  };
+
+  els.calcBtn.disabled = true;
+  els.calcBtn.textContent = 'Calculando...';
+
+  try{
+    const [origin, destination] = await Promise.all([
+      getOriginCoords(),
+      getDestinationFromCep(cleanCep)
+    ]);
+
+    const route = await getRoute(origin, destination);
+    const oneWayKm = round2(route.distance / 1000);
+    const roundTripKm = round2(oneWayKm * 2);
+    const variableValue = round2(roundTripKm * params.pricePerKm);
+    const rawFreight = round2(params.baseFee + variableValue + params.manualAdjustment);
+    const finalFreight = round2(Math.max(params.minimumFreight, rawFreight));
+    const litersUsed = round2(roundTripKm / params.kmPerLiter);
+    const estimatedFuelCost = round2(litersUsed * params.dieselPrice);
+    const grossMarginValue = round2(finalFreight - estimatedFuelCost);
+
+    const result = {
+      seller,
+      cep: fmtCep(cleanCep),
+      destinationAddress: destination.address,
+      destination: destination.label,
+      oneWayKm, roundTripKm, variableValue, rawFreight, finalFreight,
+      litersUsed, estimatedFuelCost, grossMarginValue,
+      baseFee: params.baseFee, manualAdjustment: params.manualAdjustment,
+      minimumFreight: params.minimumFreight, durationText: formatDuration(route.duration),
+      date: new Date().toLocaleString('pt-BR')
+    };
+
+    renderResult(result);
+    saveHistory(result);
+    msg('Frete calculado com sucesso.');
+  }catch(err){
+    console.error(err);
+    msg('Não foi possível concluir o cálculo agora. Verifique a conexão com a internet e tente novamente.', 'err');
+  }finally{
+    els.calcBtn.disabled = false;
+    els.calcBtn.textContent = 'Calcular frete';
+  }
+}
+function copyValue(){
+  const priceEl = document.querySelector('.price');
+  if(!priceEl){ msg('Calcule um frete antes de copiar.', 'err'); return; }
+  navigator.clipboard.writeText(priceEl.textContent).then(()=>msg('Valor do frete copiado.'));
+}
+function clearForm(){
+  els.cep.value = '';
+  els.manualAdjustment.value = '0';
+  clearMsg();
+  els.resultBlock.innerHTML = '<div class="empty">Digite o CEP do cliente e clique em <strong>Calcular frete</strong>.</div>';
+}
+els.cep.addEventListener('input', e => e.target.value = fmtCep(e.target.value));
+els.calcBtn.addEventListener('click', calculate);
+els.copyBtn.addEventListener('click', copyValue);
+els.clearBtn.addEventListener('click', clearForm);
+els.csvBtn.addEventListener('click', exportCsv);
+renderHistory();
+</script>
+</body>
+</html>
